@@ -29,7 +29,6 @@ export default function ChatBotPage() {
   };
 
   useEffect(() => {
-    // initial load of recent ingests
     (async () => {
       try {
         const res = await fetch('/api/ingests/recent');

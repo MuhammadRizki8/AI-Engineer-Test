@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         text: result.text,
-        message: `Berhasil mengolah ${result.chunkCount} potongan dokumen.`,
+        message: `Success ${result.chunkCount} document chunks.`,
         chunkCount: result.chunkCount,
         docId: result.docId,
         storedPath,
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
     } catch (e) {
       console.warn('[ingest] file save skipped', e);
       await appendIngest({ filename: file.name, chunkCount: result.chunkCount, at: new Date().toISOString(), docId: result.docId });
-      return NextResponse.json({ success: true, text: result.text, message: `Berhasil mengolah ${result.chunkCount} potongan dokumen.`, chunkCount: result.chunkCount, docId: result.docId });
+      return NextResponse.json({ success: true, text: result.text, message: `Success ${result.chunkCount} document chunks.`, chunkCount: result.chunkCount, docId: result.docId });
     }
   } catch (error: unknown) {
     console.error('Ingest error:', error);

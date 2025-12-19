@@ -15,14 +15,14 @@ export async function DELETE(_req: NextRequest, ctx: { params: { docId: string }
       return NextResponse.json({ success: false, error: 'Missing docId' }, { status: 400 });
     }
 
-    // 1) Delete local PDF if exists
+    // Delete local PDF if exists
     try {
       const uploadsAbs = path.join(process.cwd(), UPLOADS_DIR);
       const fileAbs = path.join(uploadsAbs, `${docId}.pdf`);
       await fs.unlink(fileAbs).catch(() => {});
     } catch {}
 
-    // 2) Delete Qdrant points by payload filter docId
+    // Delete Qdrant points by payload filter docId
     try {
       const client = getQdrant();
       await client.delete(COLLECTION_NAME, {
@@ -33,7 +33,7 @@ export async function DELETE(_req: NextRequest, ctx: { params: { docId: string }
       console.warn('[delete] qdrant delete error', e);
     }
 
-    // 3) Remove from ingest log
+    // Remove from ingest log
     try {
       await removeIngestByDocId(docId);
     } catch (e) {

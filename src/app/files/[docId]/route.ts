@@ -5,7 +5,6 @@ import { promises as fs } from 'fs';
 
 export const runtime = 'nodejs';
 
-// In dev with Turbopack, params is a Promise and must be awaited
 type MaybePromise<T> = T | Promise<T>;
 
 export async function GET(_req: NextRequest, ctx: { params: MaybePromise<{ docId: string }> }) {

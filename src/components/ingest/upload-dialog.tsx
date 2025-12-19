@@ -87,7 +87,7 @@ export default function UploadDialog({ onIngestSuccess, maxSizeMB = 10 }: Upload
       setSuccessMessage(msg);
       setToast({ message: msg });
       onIngestSuccess?.({ chunkCount: json.chunkCount, text: json.text });
-      // Close the dialog after a short delay for smoother UX
+      // Close the dialog after a short delay
       setTimeout(() => setOpen(false), 300);
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : 'An error occurred during upload.';

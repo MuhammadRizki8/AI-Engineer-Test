@@ -25,7 +25,7 @@ COPY --from=builder /app/next.config.* ./
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
 
-# Ensure data directory exists inside container
+
 RUN mkdir -p /app/data/uploads
 
 EXPOSE 3000
