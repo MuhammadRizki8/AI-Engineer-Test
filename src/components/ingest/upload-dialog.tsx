@@ -75,7 +75,7 @@ export default function UploadDialog({ onIngestSuccess, maxSizeMB = 10 }: Upload
       form.append('file', file);
       // Simulate progress for UX; fetch itself is atomic
       setProgress(25);
-      const res = await fetch('/api/ingest', { method: 'POST', body: form });
+      const res = await fetch('/api/ingests', { method: 'POST', body: form });
       setProgress(60);
       const json = await res.json();
       setProgress(85);

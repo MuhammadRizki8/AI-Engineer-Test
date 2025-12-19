@@ -5,7 +5,8 @@ export const COLLECTION_NAME = 'document_chunks';
 export const VECTOR_SIZE = 1024;
 
 export function getQdrant(): QdrantClient {
-  return new QdrantClient({ url: process.env.QDRANT_URL });
+  const url = process.env.QDRANT_URL || 'http://localhost:6333';
+  return new QdrantClient({ url });
 }
 
 export async function ensureCollection(client: QdrantClient, name = COLLECTION_NAME) {

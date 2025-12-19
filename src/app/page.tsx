@@ -12,11 +12,9 @@ import { Reasoning, ReasoningContent, ReasoningTrigger } from '@/components/ai-e
 import { Loader } from '@/components/ai-elements/loader';
 import UploadDialog from '@/components/ingest/upload-dialog';
 import RecentItemCard from '@/components/ingest/recent-item-card';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-// Badge, Button moved into RecentItemCard
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-// Tooltip moved into RecentItemCard
-// formatBytes used within RecentItemCard
 import { RecentItem } from '@/lib/types';
 
 export default function ChatBotPage() {
@@ -50,12 +48,12 @@ export default function ChatBotPage() {
   return (
     <div className="max-w-7xl mx-auto p-6 h-dvh overflow-hidden flex flex-col">
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-lg font-semibold">RAG Chat</h1>
+        <h1 className="text-lg font-semibold">RAG Chat with PDF</h1>
         <UploadDialog onIngestSuccess={() => refreshRecent()} />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 h-full min-h-0">
         <div className="flex flex-col min-h-0">
-          <Conversation className="flex-1 min-h-0 overflow-auto">
+          <Conversation className="flex-1 min-h-0">
             <ConversationContent>
               {messages.map((message) => (
                 <div key={message.id}>
@@ -117,12 +115,11 @@ export default function ChatBotPage() {
         <aside className="hidden lg:block min-h-0">
           <Card className="h-full flex flex-col">
             <CardHeader className="border-b">
-              <CardTitle className="text-base">Recent Ingests</CardTitle>
-              <CardDescription>Recently uploaded documents</CardDescription>
-              <div className="ml-auto">
-                <button className="text-xs underline text-muted-foreground" onClick={refreshRecent}>
-                  Refresh
-                </button>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base">Recent Ingests</CardTitle>
+                <Button variant="ghost" size="icon-sm" aria-label="Refresh recent ingests" onClick={refreshRecent}>
+                  <RefreshCcwIcon className="size-4" />
+                </Button>
               </div>
             </CardHeader>
             <CardContent className="py-4 flex-1 min-h-0">
@@ -132,7 +129,7 @@ export default function ChatBotPage() {
                 <ScrollArea className="h-full">
                   <div className="space-y-3">
                     {recent.map((r, idx) => (
-                      <RecentItemCard key={`${r.filename}-${r.at}-${idx}`} item={r} />
+                      <RecentItemCard key={`${r.filename}-${r.at}-${idx}`} item={r} onDeleted={() => refreshRecent()} />
                     ))}
                   </div>
                 </ScrollArea>

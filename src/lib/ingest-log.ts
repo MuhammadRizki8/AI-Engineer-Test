@@ -42,3 +42,12 @@ export async function getRecentIngests(limit = 10): Promise<IngestEntry[]> {
   const arr: IngestEntry[] = JSON.parse(raw || '[]');
   return arr.slice(0, limit);
 }
+
+export async function removeIngestByDocId(docId: string) {
+  await ensureFile();
+  const raw = await fs.readFile(LOG_PATH, 'utf-8');
+  const arr: IngestEntry[] = JSON.parse(raw || '[]');
+  const next = arr.filter((e) => e.docId !== docId);
+  await fs.writeFile(LOG_PATH, JSON.stringify(next, null, 2), 'utf-8');
+  return { removed: arr.length - next.length };
+}

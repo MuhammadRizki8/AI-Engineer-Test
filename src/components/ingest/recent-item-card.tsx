@@ -1,6 +1,6 @@
 'use client';
 
-import { FileTextIcon } from 'lucide-react';
+import { FileTextIcon, Trash2Icon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -9,9 +9,10 @@ import type { RecentItem } from '@/lib/types';
 
 type RecentItemCardProps = {
   item: RecentItem;
+  onDeleted?: (docId: string) => void;
 };
 
-export default function RecentItemCard({ item }: RecentItemCardProps) {
+export default function RecentItemCard({ item, onDeleted }: RecentItemCardProps) {
   const { filename, docId, chunkCount, size, at, previewText } = item;
 
   return (
@@ -52,7 +53,26 @@ export default function RecentItemCard({ item }: RecentItemCardProps) {
               Open PDF
             </a>
           </Button>
-          <div className="text-[10px] text-muted-foreground break-all">docId: {docId}</div>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={async () => {
+              const ok = window.confirm('Delete this ingest and all related data?');
+              if (!ok) return;
+              try {
+                const res = await fetch(`/api/ingests/${docId}`, { method: 'DELETE' });
+                const json = (await res.json().catch(() => ({ success: false }))) as { success?: boolean; error?: string };
+                if (!res.ok || !json?.success) throw new Error(json?.error || 'Failed to delete');
+                onDeleted?.(docId);
+              } catch (e) {
+                console.error('Delete ingest failed', e);
+                alert('Failed to delete the ingest. Please try again.');
+              }
+            }}
+          >
+            <Trash2Icon className="size-3" /> Delete
+          </Button>
+          {/* <div className="text-[10px] text-muted-foreground break-all">docId: {docId}</div> */}
         </div>
       ) : null}
     </div>
