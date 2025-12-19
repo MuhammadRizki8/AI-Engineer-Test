@@ -6,11 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { UploadCloudIcon, FileIcon, CheckCircle2Icon, AlertTriangleIcon } from 'lucide-react';
-
-type UploadDialogProps = {
-  onIngestSuccess?: (result: { chunkCount: number; text?: string }) => void;
-  maxSizeMB?: number;
-};
+import { UploadDialogProps } from '@/lib/types';
 
 export default function UploadDialog({ onIngestSuccess, maxSizeMB = 10 }: UploadDialogProps) {
   const [open, setOpen] = useState(false);
@@ -28,10 +24,10 @@ export default function UploadDialog({ onIngestSuccess, maxSizeMB = 10 }: Upload
   const validate = useCallback(
     (f: File) => {
       if (f.type !== 'application/pdf') {
-        throw new Error('File harus bertipe PDF.');
+        throw new Error('File must be a PDF.');
       }
       if (f.size > maxBytes) {
-        throw new Error(`Ukuran file maksimal ${maxSizeMB}MB.`);
+        throw new Error(`Maximum file size is ${maxSizeMB} MB.`);
       }
     },
     [maxBytes, maxSizeMB]
@@ -51,7 +47,7 @@ export default function UploadDialog({ onIngestSuccess, maxSizeMB = 10 }: Upload
         setFile(f);
       } catch (e: unknown) {
         setFile(null);
-        const message = e instanceof Error ? e.message : 'File tidak valid.';
+        const message = e instanceof Error ? e.message : 'Invalid file.';
         setError(message);
       }
     },
@@ -84,17 +80,17 @@ export default function UploadDialog({ onIngestSuccess, maxSizeMB = 10 }: Upload
       const json = await res.json();
       setProgress(85);
       if (!res.ok || !json?.success) {
-        throw new Error(json?.error || 'Gagal mengunggah file.');
+        throw new Error(json?.error || 'Failed to upload file.');
       }
       setProgress(100);
-      const msg = json.message || 'Berhasil mengunggah dokumen.';
+      const msg = json.message || 'Document uploaded successfully.';
       setSuccessMessage(msg);
       setToast({ message: msg });
       onIngestSuccess?.({ chunkCount: json.chunkCount, text: json.text });
       // Close the dialog after a short delay for smoother UX
       setTimeout(() => setOpen(false), 300);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : 'Terjadi kesalahan saat unggah.';
+      const message = e instanceof Error ? e.message : 'An error occurred during upload.';
       setError(message);
     } finally {
       setIsUploading(false);
@@ -132,8 +128,8 @@ export default function UploadDialog({ onIngestSuccess, maxSizeMB = 10 }: Upload
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Unggah Dokumen PDF</DialogTitle>
-            <DialogDescription>File akan dipecah, di-embed, lalu disimpan ke basis pengetahuan.</DialogDescription>
+            <DialogTitle>Upload PDF Document</DialogTitle>
+            <DialogDescription>The file will be chunked, embedded, and saved to the knowledge base.</DialogDescription>
           </DialogHeader>
 
           <div
@@ -147,18 +143,20 @@ export default function UploadDialog({ onIngestSuccess, maxSizeMB = 10 }: Upload
           >
             <div className="flex flex-col items-center gap-2">
               <UploadCloudIcon className="size-6 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">Seret & taruh PDF di sini atau pilih file</p>
+              <p className="text-sm text-muted-foreground">Drag & drop a PDF here or choose a file</p>
               <Input ref={inputRef} type="file" accept="application/pdf" onChange={(e) => onSelect(e.target.files?.[0] || null)} />
-              <p className="text-xs text-muted-foreground">Maksimal {maxSizeMB}MB</p>
+              <p className="text-xs text-muted-foreground">Up to {maxSizeMB} MB</p>
             </div>
           </div>
 
           {file && (
             <div className="flex items-center gap-3 text-sm mt-2">
               <FileIcon className="size-4" />
-              <div className="truncate flex-1">{file.name}</div>
+              <div className="truncate flex-1" title={file.name}>
+                {file.name}
+              </div>
               <Button variant="ghost" size="sm" onClick={() => onSelect(null)}>
-                Ganti
+                Replace
               </Button>
             </div>
           )}
@@ -166,19 +164,19 @@ export default function UploadDialog({ onIngestSuccess, maxSizeMB = 10 }: Upload
           {isUploading && (
             <div className="space-y-2">
               <Progress value={progress} />
-              <p className="text-xs text-muted-foreground">Mengunggah dan memproses dokumen…</p>
+              <p className="text-xs text-muted-foreground">Uploading and processing the document…</p>
             </div>
           )}
 
           {successMessage && (
-            <div className="flex items-start gap-2 text-sm text-green-600">
+            <div className="flex items-start gap-2 text-sm text-green-600" role="status" aria-live="polite">
               <CheckCircle2Icon className="size-4 mt-0.5" />
               <span>{successMessage}</span>
             </div>
           )}
 
           {error && (
-            <div className="flex items-start gap-2 text-sm text-red-600">
+            <div className="flex items-start gap-2 text-sm text-red-600" role="alert" aria-live="assertive">
               <AlertTriangleIcon className="size-4 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -186,10 +184,10 @@ export default function UploadDialog({ onIngestSuccess, maxSizeMB = 10 }: Upload
 
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)} disabled={isUploading}>
-              Tutup
+              Close
             </Button>
             <Button onClick={onUpload} disabled={!file || isUploading}>
-              Unggah
+              Upload
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -199,7 +197,7 @@ export default function UploadDialog({ onIngestSuccess, maxSizeMB = 10 }: Upload
           <div className="bg-green-600 text-white shadow-lg rounded-md px-4 py-2 text-sm flex items-center gap-2">
             <CheckCircle2Icon className="size-4" />
             <span>{toast?.message}</span>
-            <button aria-label="Close" className="ml-2 opacity-80 hover:opacity-100" onClick={() => setToast(null)}>
+            <button aria-label="Close notification" className="ml-2 opacity-80 hover:opacity-100" onClick={() => setToast(null)}>
               ✕
             </button>
           </div>

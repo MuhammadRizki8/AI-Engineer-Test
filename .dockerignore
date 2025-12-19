@@ -1,0 +1,15 @@
+node_modules
+.next
+npm-debug.log
+Dockerfile*
+docker-compose*.yml
+.git
+.gitignore
+.DS_Store
+qdrant_storage
+qdrant_storage/**
+.vscode
+*.local
+*.swp
+*.swo
+**/*.tsbuildinfo

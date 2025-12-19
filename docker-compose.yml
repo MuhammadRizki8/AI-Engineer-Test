@@ -8,3 +8,34 @@ services:
     volumes:
       - ./qdrant_storage:/qdrant/storage # Agar data tidak hilang saat docker stop
     restart: always
+    networks:
+      - rag-net
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag_web
+    environment:
+      - NODE_ENV=production
+      - HOSTNAME=0.0.0.0
+      - QDRANT_URL=http://qdrant:6333
+      # Provide these via your environment or .env file when running compose
+      - COHERE_API_KEY=${COHERE_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+    ports:
+      - '3000:3000'
+    depends_on:
+      - qdrant
+    volumes:
+      - ./data:/app/data
+    networks:
+      - rag-net
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:
+
+networks:
+  rag-net:
+    driver: bridge
